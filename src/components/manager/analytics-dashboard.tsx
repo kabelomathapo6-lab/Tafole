@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -71,12 +71,21 @@ export function AnalyticsDashboard() {
 
   const supabase = useRef<SupabaseClient | null>(null);
 
-  const dates = useMemo(
-  () => getDateRange(Number(range)),
-  [range],
-);
+  const [dates, setDates] = useState<{
+  startDate: string;
+  endDate: string;
+} | null>(null);
+
+useEffect(() => {
+  const timer = window.setTimeout(() => {
+    setDates(getDateRange(7));
+  }, 0);
+
+  return () => window.clearTimeout(timer);
+}, []);
 
  const loadData = useCallback(async () => {
+  if (!dates) return;
   try {
       if (!supabase.current) {
         supabase.current = createClient();
@@ -106,11 +115,13 @@ export function AnalyticsDashboard() {
       );
       setStatus("error");
     }
-  }, [dates.startDate, dates.endDate]);
+  }, [dates]);
 
-  useEffect(() => {
+useEffect(() => {
+  if (dates) {
     void loadData();
-  }, [loadData]);
+  }
+}, [dates, loadData]);
 
   const maxDailyOrders = Math.max(
     1,
@@ -151,6 +162,7 @@ export function AnalyticsDashboard() {
   setStatus("loading");
   setError("");
   setRange(days);
+  setDates(getDateRange(Number(days)));
 }}
             >
               {days} days
@@ -159,9 +171,11 @@ export function AnalyticsDashboard() {
         </div>
       </div>
 
-      <p className="text-sm text-olive">
-        Showing {formatDateRange(dates.startDate, dates.endDate)}
-      </p>
+{dates && (
+  <p className="text-sm text-olive">
+    Showing {formatDateRange(dates.startDate, dates.endDate)}
+  </p>
+)}
 
       {status === "loading" && (
         <Card className="p-8 text-center" aria-live="polite">
