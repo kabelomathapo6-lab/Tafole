@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/manager/menu", label: "Menu" },
   { href: "/manager/tables", label: "Tables" },
   { href: "/manager/staff", label: "Staff" },
+  { href: "/manager/analytics", label: "Analytics" },
 ];
 
 export function ManagerNav() {
