@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 
 export interface DrawerProps {
   open: boolean;
@@ -9,55 +9,76 @@ export interface DrawerProps {
   children: ReactNode;
 }
 
-/** Slide-over panel (full width on phones, 420px on larger screens). */
+/** Accessible slide-over panel with native modal focus management. */
 export function Drawer({ open, onClose, title, children }: DrawerProps) {
-  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const onCloseRef = useRef(onClose);
+
   useEffect(() => {
     onCloseRef.current = onClose;
-  });
+  }, [onClose]);
 
   useEffect(() => {
-    if (!open) return;
-    panelRef.current
-      ?.querySelector<HTMLElement>("input, select, textarea, button")
-      ?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onCloseRef.current();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (open && !dialog.open) {
+      dialog.showModal();
+      dialog
+        .querySelector<HTMLElement>(
+          "input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled])",
+        )
+        ?.focus();
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
   }, [open]);
 
-  if (!open) return null;
+  function handleClose() {
+    onCloseRef.current();
+  }
 
   return (
-    <div className="fixed inset-0 z-40">
-      <div
-        className="absolute inset-0 bg-pine/40"
-        aria-hidden="true"
-        onClick={onClose}
-      />
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="absolute top-0 right-0 flex h-full w-full max-w-[420px] flex-col gap-4 overflow-y-auto bg-porcelain p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-raised"
-      >
-        <header className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-xl font-bold">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-2xl text-olive hover:bg-oat"
-          >
-            ×
-          </button>
-        </header>
-        {children}
-      </div>
-    </div>
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onClick={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect();
+
+        const clickedOutside =
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom;
+
+        if (event.target === event.currentTarget && clickedOutside) {
+          handleClose();
+        }
+      }}
+      onCancel={(event) => {
+        event.preventDefault();
+        handleClose();
+      }}
+      onClose={() => {
+        if (open) handleClose();
+      }}
+      className="fixed inset-y-0 right-0 m-0 h-full max-h-none w-full max-w-[420px] flex-col gap-4 overflow-y-auto border-0 bg-porcelain p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-pine shadow-raised backdrop:bg-pine/40 open:flex"
+    >
+      <header className="flex items-center justify-between gap-3">
+        <h2 id={titleId} className="font-display text-xl font-bold">
+          {title}
+        </h2>
+        <button
+          type="button"
+          onClick={handleClose}
+          aria-label="Close"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-2xl text-olive hover:bg-oat"
+        >
+          &times;
+        </button>
+      </header>
+      {children}
+    </dialog>
   );
 }

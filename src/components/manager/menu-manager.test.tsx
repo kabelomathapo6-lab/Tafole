@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MenuManager } from "./menu-manager";
 import type { MenuCategory, MenuItem } from "@/lib/menu";
@@ -256,13 +256,17 @@ describe("MenuManager", () => {
     ).toBeInTheDocument();
   });
 
-  it("closes the drawer with the Escape key", async () => {
+  it("closes the drawer when Escape triggers the native cancel event", async () => {
     loaded();
     const user = userEvent.setup();
     render(<MenuManager />);
     await user.click(await screen.findByRole("button", { name: "Add item" }));
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-    await user.keyboard("{Escape}");
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
