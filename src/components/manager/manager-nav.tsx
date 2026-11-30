@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 const LINKS = [
   { href: "/manager/menu", label: "Menu" },
   { href: "/manager/tables", label: "Tables" },
+  { href: "/manager/staff", label: "Staff" },
 ];
 
 export function ManagerNav() {

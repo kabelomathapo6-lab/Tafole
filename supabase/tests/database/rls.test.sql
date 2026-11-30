@@ -1,5 +1,5 @@
 begin;
-select plan(38);
+select plan(43);
 
 -- Fixtures (run as the superuser, so RLS is bypassed) -------------------------
 insert into auth.users (id, email) values
@@ -154,6 +154,29 @@ select pg_temp.logout();
 select pg_temp.login_as('c0000000-0000-0000-0000-000000000001');  -- guest 1 asks again after it was resolved
 select lives_ok(format($$select public.create_service_request(%L, 'waiter')$$, (select id from t_session)), 'a guest can ask again once the request is resolved');
 select pg_temp.logout();
+
+-- Staff list and the last-manager guard --------------------------------------------
+select pg_temp.login_as('a0000000-0000-0000-0000-000000000001');  -- manager A
+select is((select count(*)::int from public.staff_profiles), 3, 'a manager sees their own restaurant staff list');
+select pg_temp.logout();
+
+select pg_temp.login_as('a0000000-0000-0000-0000-000000000002');  -- waiter A
+select is((select count(*)::int from public.staff_profiles), 1, 'a waiter only sees their own staff profile');
+select pg_temp.logout();
+
+select throws_ok(
+  $$update public.staff_profiles set role = 'waiter' where user_id = 'a0000000-0000-0000-0000-000000000001'$$,
+  '23514', 'A restaurant needs at least one manager.', 'the only manager cannot be demoted');
+select throws_ok(
+  $$delete from public.staff_profiles where user_id = 'a0000000-0000-0000-0000-000000000001'$$,
+  '23514', 'A restaurant needs at least one manager.', 'the only manager cannot be removed');
+
+insert into auth.users (id, email) values ('a0000000-0000-0000-0000-000000000009', 'manager2-a@test');
+insert into public.staff_profiles (user_id, restaurant_id, role, full_name)
+  values ('a0000000-0000-0000-0000-000000000009', '11111111-1111-1111-1111-111111111111', 'manager', 'Second Manager');
+select lives_ok(
+  $$update public.staff_profiles set role = 'waiter' where user_id = 'a0000000-0000-0000-0000-000000000001'$$,
+  'a manager can be demoted once another manager exists');
 
 select * from finish();
 rollback;
