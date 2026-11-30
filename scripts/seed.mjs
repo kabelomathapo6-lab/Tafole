@@ -115,6 +115,7 @@ async function main() {
             restaurant_id: restaurant.id,
             role: member.role,
             full_name: member.full_name,
+            email: member.email,
           },
           { onConflict: "user_id" },
         ),
