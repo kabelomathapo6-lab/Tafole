@@ -8,6 +8,21 @@ Build phase by phase. Every phase follows TDD (write the failing test, make it p
 - UI must match the Stitch designs in `docs/designs/` on mobile and desktop.
 - Permissions are enforced in Postgres RLS, with tests that prove a user cannot read or write another restaurant's data.
 
+## Status
+
+Last updated 1 Dec 2026. Every merged item went through an Issue, a branch and a PR with passing CI.
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Scaffold, CI, Supabase, Vercel deploy, design tokens | Done |
+| 1 | Schema, RLS and permission tests, auth, login and role routing, seed data | Done |
+| 2 | Manager console: menu, tables and QR codes, staff and roles | Done (menu photos not built, see README known issues) |
+| 3 | Guest ordering: QR scan, menu, cart, order, live status | Done |
+| 4 | Kitchen display and waiter floor view | Done |
+| 5 | Call waiter, request bill, waiter request list | Done |
+| 6 | Analytics dashboard, PWA, accessibility pass, end-to-end test | Analytics and PWA done; drawer accessibility done; full responsive pass and end-to-end test in progress |
+| 7 | Launch: README, screenshots, final checks | In progress |
+
 ## Phase 0: Foundation
 **Goal:** a deployed, empty app with CI green.
 - Scaffold Next.js + TypeScript + Tailwind; ESLint, Prettier, Vitest, Playwright.

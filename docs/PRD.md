@@ -70,3 +70,17 @@ Next.js, TypeScript, Tailwind, Supabase (Postgres, Auth, Realtime, Storage, RLS)
 | Guests ignore QR and still call the waiter | Table cards, waiter prompt to guests; waiter flow works regardless |
 | Unreliable restaurant Wi-Fi | Guests use mobile data; keep payloads small; show clear offline state |
 | Scope too large for deadline | Payments and extras are out of scope; build M1-M5 end to end first |
+
+## 10. Delivery status and deviations from this PRD
+
+All five Must features (M1 to M5) are built and live. What changed while building:
+
+| Area | PRD said | What was built |
+|---|---|---|
+| Staff invites (M5) | Invite staff | The manager creates the account with a temporary password that is shown once. Email invites and a forced password change need email delivery, which is not set up (listed in the README known issues). |
+| Menu photos (M5) | Photo per item | Not built. Items show name, description, price and availability. |
+| Analytics (M5) | Orders per day, median response time, busiest hours | Built as a manager dashboard at `/manager/analytics`. |
+| Realtime (section 6) | Supabase Realtime | Built, with a 15 second refresh as a backup if the live connection drops. |
+| Order status flow | Not specified | `placed`, `confirmed`, `preparing`, `ready`, `served`, `cancelled`, enforced by a database trigger so a status cannot skip a step. |
+| Last manager | Not specified | A database trigger stops a restaurant losing its last manager. |
+
