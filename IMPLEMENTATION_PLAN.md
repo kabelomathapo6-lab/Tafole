@@ -21,7 +21,7 @@ Last updated 1 Dec 2026. Every merged item went through an Issue, a branch and a
 | 4 | Kitchen display and waiter floor view | Done |
 | 5 | Call waiter, request bill, waiter request list | Done |
 | 6 | Analytics dashboard, PWA, accessibility pass, end-to-end test | Analytics and PWA done; drawer accessibility done; full responsive pass and end-to-end test in progress |
-| 7 | Launch: README, screenshots, final checks | In progress |
+| 7 | Launch: README, screenshots, final checks | Done |
 
 ## Phase 0: Foundation
 **Goal:** a deployed, empty app with CI green.
