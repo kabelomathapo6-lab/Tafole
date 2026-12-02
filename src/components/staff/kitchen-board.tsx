@@ -63,7 +63,11 @@ function Ticket({
   const tone = order.status === "ready" ? "normal" : ticketTone(minutes);
 
   return (
-    <Card className="flex flex-col gap-3 p-4">
+    <Card
+      role="group"
+      aria-label={`Order for ${table?.label ?? "table"}`}
+      className="flex flex-col gap-3 p-4"
+    >
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-display text-xl font-bold">
           {table?.label ?? "Table"}

@@ -50,4 +50,47 @@ describe("ensureGuestSession", () => {
       "Anonymous sign-ins are disabled",
     );
   });
+
+  it("signs in only once when several callers ask at the same moment", async () => {
+    // Two callers, and a sign-in that takes a moment: the old code created two different guests.
+    let finish: (value: unknown) => void = () => {};
+    const slowSignIn = new Promise((resolve) => (finish = resolve));
+    const { client, signInAnonymously } = fakeClient({});
+    signInAnonymously.mockReturnValue(slowSignIn);
+
+    const first = ensureGuestSession(client);
+    const second = ensureGuestSession(client);
+    finish({ data: { user: { id: "only-guest" } }, error: null });
+
+    await expect(first).resolves.toEqual({ id: "only-guest" });
+    await expect(second).resolves.toEqual({ id: "only-guest" });
+    expect(signInAnonymously).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows a retry after a failed sign-in", async () => {
+    const { client, signInAnonymously } = fakeClient({});
+    signInAnonymously
+      .mockResolvedValueOnce({
+        data: { user: null },
+        error: { message: "offline" },
+      })
+      .mockResolvedValueOnce({
+        data: { user: { id: "second-try" } },
+        error: null,
+      });
+
+    await expect(ensureGuestSession(client)).rejects.toThrow("offline");
+    await expect(ensureGuestSession(client)).resolves.toEqual({
+      id: "second-try",
+    });
+  });
+
+  it("keeps separate clients separate", async () => {
+    const a = fakeClient({});
+    const b = fakeClient({});
+    await ensureGuestSession(a.client);
+    await ensureGuestSession(b.client);
+    expect(a.signInAnonymously).toHaveBeenCalledTimes(1);
+    expect(b.signInAnonymously).toHaveBeenCalledTimes(1);
+  });
 });

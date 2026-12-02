@@ -44,7 +44,7 @@ export function OrdersView({
   orders: GuestOrder[];
   justOrdered: boolean;
 }) {
-  if (orders.length === 0) {
+  if (orders.length === 0 && !justOrdered) {
     return (
       <Card className="p-5 text-olive">
         You have not ordered yet. Pick something from the menu.
@@ -61,6 +61,12 @@ export function OrdersView({
         >
           Order sent! Your waiter will confirm it shortly.
         </p>
+      ) : null}
+      {orders.length === 0 ? (
+        <Card className="p-5 text-olive">
+          Your order is on its way to the waiter. It will appear here in a
+          moment.
+        </Card>
       ) : null}
       {orders.map((order) => (
         <Card key={order.id} className="flex flex-col gap-3 p-4">

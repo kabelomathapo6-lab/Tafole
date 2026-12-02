@@ -354,6 +354,9 @@ describe("KitchenBoard", () => {
 
     const column = await screen.findByRole("region", { name: "New" });
     expect(within(column).getByText("Table 1")).toBeInTheDocument();
+    expect(
+      within(column).getByRole("group", { name: "Order for Table 1" }),
+    ).toBeInTheDocument();
     expect(within(column).getByText(/Beef burger/)).toBeInTheDocument();
     expect(within(column).getByText("no onions")).toBeInTheDocument();
     expect(within(column).getByText("nut allergy")).toBeInTheDocument();
