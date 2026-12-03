@@ -6,7 +6,10 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { buildAnalytics } from "@/lib/analytics";
-import { loadAnalyticsOrders } from "@/lib/analytics-api";
+import {
+  loadAnalyticsOrders,
+  loadAnalyticsRequests,
+} from "@/lib/analytics-api";
 
 type DateRange = "7" | "30";
 
@@ -72,30 +75,29 @@ export function AnalyticsDashboard() {
   const supabase = useRef<SupabaseClient | null>(null);
 
   const [dates, setDates] = useState<{
-  startDate: string;
-  endDate: string;
-} | null>(null);
+    startDate: string;
+    endDate: string;
+  } | null>(null);
 
-useEffect(() => {
-  const timer = window.setTimeout(() => {
-    setDates(getDateRange(7));
-  }, 0);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDates(getDateRange(7));
+    }, 0);
 
-  return () => window.clearTimeout(timer);
-}, []);
+    return () => window.clearTimeout(timer);
+  }, []);
 
- const loadData = useCallback(async () => {
-  if (!dates) return;
-  try {
+  const loadData = useCallback(async () => {
+    if (!dates) return;
+    try {
       if (!supabase.current) {
         supabase.current = createClient();
       }
 
-      const orders = await loadAnalyticsOrders(
-        supabase.current,
-        dates.startDate,
-        dates.endDate,
-      );
+      const [orders, requests] = await Promise.all([
+        loadAnalyticsOrders(supabase.current, dates.startDate, dates.endDate),
+        loadAnalyticsRequests(supabase.current, dates.startDate, dates.endDate),
+      ]);
 
       setSummary(
         buildAnalytics(
@@ -103,6 +105,7 @@ useEffect(() => {
           dates.startDate,
           dates.endDate,
           Intl.DateTimeFormat().resolvedOptions().timeZone,
+          requests,
         ),
       );
 
@@ -117,11 +120,11 @@ useEffect(() => {
     }
   }, [dates]);
 
-useEffect(() => {
-  if (dates) {
-    void loadData();
-  }
-}, [dates, loadData]);
+  useEffect(() => {
+    if (dates) {
+      void loadData();
+    }
+  }, [dates, loadData]);
 
   const maxDailyOrders = Math.max(
     1,
@@ -159,11 +162,11 @@ useEffect(() => {
               pill
               aria-pressed={range === days}
               onClick={() => {
-  setStatus("loading");
-  setError("");
-  setRange(days);
-  setDates(getDateRange(Number(days)));
-}}
+                setStatus("loading");
+                setError("");
+                setRange(days);
+                setDates(getDateRange(Number(days)));
+              }}
             >
               {days} days
             </Button>
@@ -171,11 +174,11 @@ useEffect(() => {
         </div>
       </div>
 
-{dates && (
-  <p className="text-sm text-olive">
-    Showing {formatDateRange(dates.startDate, dates.endDate)}
-  </p>
-)}
+      {dates && (
+        <p className="text-sm text-olive">
+          Showing {formatDateRange(dates.startDate, dates.endDate)}
+        </p>
+      )}
 
       {status === "loading" && (
         <Card className="p-8 text-center" aria-live="polite">
@@ -190,15 +193,15 @@ useEffect(() => {
             <p className="mt-1 text-sm text-olive">{error}</p>
           </div>
 
-<Button
-  onClick={() => {
-    setStatus("loading");
-    setError("");
-    void loadData();
-  }}
->
-  Try again
-</Button>
+          <Button
+            onClick={() => {
+              setStatus("loading");
+              setError("");
+              void loadData();
+            }}
+          >
+            Try again
+          </Button>
         </Card>
       )}
 
@@ -214,7 +217,7 @@ useEffect(() => {
             </Card>
 
             <Card className="p-5">
-              <p className="text-sm text-olive">Median response time</p>
+              <p className="text-sm text-olive">Median time to confirm</p>
               <p className="mt-3 font-display text-3xl font-bold">
                 {formatMinutes(summary.medianResponseMinutes)}
               </p>
@@ -232,13 +235,34 @@ useEffect(() => {
                 Orders with a recorded confirmation time
               </p>
             </Card>
+
+            <Card className="p-5">
+              <p className="text-sm text-olive">Median waiter response</p>
+              <p className="mt-3 font-display text-3xl font-bold">
+                {formatMinutes(summary.medianRequestResponseMinutes)}
+              </p>
+              <p className="mt-2 text-xs text-olive">
+                From a guest calling or asking for the bill to a waiter
+                answering ({summary.answeredRequests} of {summary.totalRequests}{" "}
+                requests answered)
+              </p>
+            </Card>
+
+            <Card className="p-5">
+              <p className="text-sm text-olive">Median kitchen prep time</p>
+              <p className="mt-3 font-display text-3xl font-bold">
+                {formatMinutes(summary.medianPrepMinutes)}
+              </p>
+              <p className="mt-2 text-xs text-olive">
+                From the waiter confirming to the kitchen marking ready (
+                {summary.preppedOrders} orders)
+              </p>
+            </Card>
           </div>
 
           {summary.totalOrders === 0 ? (
             <Card className="p-8 text-center">
-              <h2 className="font-display text-lg font-bold">
-                No orders yet
-              </h2>
+              <h2 className="font-display text-lg font-bold">No orders yet</h2>
               <p className="mt-2 text-sm text-olive">
                 Orders will appear here once guests start placing them.
               </p>
@@ -265,9 +289,7 @@ useEffect(() => {
                       key={day.date}
                       className="flex min-w-0 flex-1 flex-col items-center gap-2"
                     >
-                      <span className="text-xs font-semibold">
-                        {day.count}
-                      </span>
+                      <span className="text-xs font-semibold">{day.count}</span>
 
                       <div className="flex h-36 w-full items-end">
                         <div
@@ -322,9 +344,7 @@ useEffect(() => {
                         />
                       </div>
 
-                      <span className="text-xs text-olive">
-                        {hour.label}
-                      </span>
+                      <span className="text-xs text-olive">{hour.label}</span>
                     </div>
                   ))}
                 </div>
