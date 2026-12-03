@@ -236,12 +236,17 @@ export function GuestApp({ token }: { token: string }) {
         toOrderItems(cart),
         orderNotes.trim() || null,
       );
+      // The order is placed. From here on nothing may hide that from the guest, or they would order again.
       setCart([]);
       setOrderNotes("");
       setCartOpen(false);
-      setOrders(await loadOrders(supabase, data.session.id));
       setJustOrdered(true);
       setView("orders");
+      try {
+        setOrders(await loadOrders(supabase, data.session.id));
+      } catch {
+        // the live update or the 15 second refresh will bring the list in
+      }
     } catch (error) {
       setPlaceError(
         error instanceof Error

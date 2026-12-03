@@ -394,4 +394,29 @@ describe("GuestApp", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("offline");
     expect(screen.getByRole("button", { name: "Call waiter" })).toBeEnabled();
   });
+
+  it("still confirms a placed order when the order list cannot be refreshed", async () => {
+    api.placeOrder.mockResolvedValue("o1");
+    api.loadOrders
+      .mockResolvedValueOnce([])
+      .mockRejectedValue(new Error("offline"));
+    const user = userEvent.setup();
+    render(<GuestApp token={TOKEN} />);
+    await screen.findByText("Tafole Demo Kitchen");
+
+    await user.click(screen.getByRole("button", { name: "Add Beef burger" }));
+    await user.click(screen.getByRole("button", { name: /View order/ }));
+    await user.click(
+      within(screen.getByRole("dialog", { name: "Your order" })).getByRole(
+        "button",
+        { name: "Place order" },
+      ),
+    );
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Order sent!");
+    expect(screen.getByText(/on its way to the waiter/)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /View order/ }),
+    ).not.toBeInTheDocument();
+  });
 });
