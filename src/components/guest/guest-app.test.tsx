@@ -468,4 +468,15 @@ describe("GuestApp", () => {
     await user.click(within(nav).getByRole("button", { name: "Menu" }));
     expect(screen.getByRole("region", { name: "Mains" })).toBeInTheDocument();
   });
+
+  it("announces order progress to screen readers as it changes", async () => {
+    api.loadOrders.mockResolvedValue([order({ status: "placed" })]);
+    const user = userEvent.setup();
+    render(<GuestApp token={TOKEN} />);
+    await user.click(await screen.findByRole("button", { name: /My orders/ }));
+
+    expect(
+      screen.getByText("Waiting for your waiter to confirm it."),
+    ).toHaveAttribute("aria-live", "polite");
+  });
 });

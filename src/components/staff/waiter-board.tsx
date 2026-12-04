@@ -303,7 +303,7 @@ export function WaiterBoard() {
           >
             {[
               ["Occupied", `${summary.occupied}/${summary.total}`],
-              ["Needs attention", String(summary.attention)],
+              ["Attention", String(summary.attention)],
               ["Ready to serve", String(summary.ready)],
             ].map(([label, value]) => (
               <div
