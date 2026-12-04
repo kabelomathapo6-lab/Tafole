@@ -165,9 +165,18 @@ npm run typecheck
 npm run build
 npx supabase start     # then, for the database permission tests:
 npx supabase test db
+npx playwright install chromium   # once
+npm run e2e:local      # end-to-end order flow on a local Supabase (needs Docker)
 ```
 
-CI runs all of this on every pull request. The database job builds a fresh local Supabase from the migrations, so a migration that only works on an old database fails there.
+CI runs all of this on every pull request: lint, typecheck, unit tests and build; the database permission tests on a fresh local Supabase; and the end-to-end tests, in which a guest, a waiter, a kitchen user and a manager work through a full order, a waiter call and a bill request in separate browser sessions. A migration that only works on an old database fails the database job.
+
+## Accessibility
+
+- Text and button colours meet the WCAG AA contrast ratio of 4.5:1. A test reads the real colour tokens and fails if one drops below it.
+- Keyboard focus has a clearly visible ring, tap targets are at least 44px, and animations are switched off for people who ask for reduced motion.
+- Dialogs and drawers are labelled, trap focus and close with Escape, and on the guest screens the order confirmation, order progress and call or bill status are announced to screen readers as they change.
+- Not yet audited with a screen reader on a real device, which would be the next step.
 
 ## Project structure
 
@@ -189,5 +198,6 @@ docs/               PRD and Stitch design exports
 - **QR codes** point at the site address they were generated on, so print them from the live site. Resetting a table's QR code stops the old printed one working.
 - **Analytics** are calculated in the browser from the orders in the chosen date range. That is fine for one restaurant, and would move into a database function at scale.
 - **Kitchen edits:** the kitchen role is limited to valid status changes, but could still edit an order's notes field through the API.
+- **Design extras not in version 1:** the Stitch designs also show dish photos, a search box, dietary tags, a bill breakdown with VAT and tip, and filter chips on the waiter screen. The PRD left them out of day one.
 - **Out of scope by design:** payments, split bills, delivery, loyalty, several locations, native apps (see the PRD).
 - **One environment:** the hosted project is a single demo environment, with no separate staging.

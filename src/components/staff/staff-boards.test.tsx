@@ -354,7 +354,7 @@ describe("WaiterBoard floor overview", () => {
       "3/3",
     );
     expect(
-      within(summary).getByText("Needs attention").nextSibling,
+      within(summary).getByText("Attention").nextSibling,
     ).toHaveTextContent("2");
     expect(
       within(summary).getByText("Ready to serve").nextSibling,

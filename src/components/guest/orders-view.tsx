@@ -79,7 +79,9 @@ export function OrdersView({
             ) : null}
           </div>
           {order.status !== "cancelled" ? <Progress order={order} /> : null}
-          <p className="text-sm text-olive">{statusMessage(order.status)}</p>
+          <p className="text-sm text-olive" aria-live="polite">
+            {statusMessage(order.status)}
+          </p>
           <ul className="flex flex-col gap-1 border-t border-line pt-3">
             {order.order_items.map((item) => (
               <li

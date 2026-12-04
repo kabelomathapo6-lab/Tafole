@@ -10,7 +10,7 @@ Build phase by phase. Every phase follows TDD (write the failing test, make it p
 
 ## Status
 
-Last updated 1 Dec 2026. Every merged item went through an Issue, a branch and a PR with passing CI.
+Last updated 4 Dec 2026. Every merged item went through an Issue, a branch and a PR with passing CI.
 
 | Phase | Scope | Status |
 |---|---|---|
@@ -20,7 +20,7 @@ Last updated 1 Dec 2026. Every merged item went through an Issue, a branch and a
 | 3 | Guest ordering: QR scan, menu, cart, order, live status | Done |
 | 4 | Kitchen display and waiter floor view | Done |
 | 5 | Call waiter, request bill, waiter request list | Done |
-| 6 | Analytics dashboard, PWA, accessibility pass, end-to-end test | Analytics and PWA done; drawer accessibility done; full responsive pass and end-to-end test in progress |
+| 6 | Analytics dashboard, PWA, accessibility pass, end-to-end test | Done: analytics (with waiter response and kitchen prep metrics), PWA, accessibility pass, 17 end-to-end tests running in CI |
 | 7 | Launch: README, screenshots, final checks | Done |
 
 ## Phase 0: Foundation
