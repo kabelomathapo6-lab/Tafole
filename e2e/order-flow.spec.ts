@@ -95,7 +95,7 @@ test.describe("a table orders, the waiter and kitchen handle it, the guest follo
     }
     await expect(confirmation).toBeVisible();
     await expect(
-      guest.getByText("Order sent. Your waiter will confirm it shortly."),
+      guest.getByText("Waiting for your waiter to confirm it."),
     ).toBeVisible();
   });
 

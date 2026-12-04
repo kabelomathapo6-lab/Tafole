@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { Button, Card, Chip, TableBadge } from "@/components/ui";
+import { Button, Card, TableBadge } from "@/components/ui";
 import { createClient } from "@/lib/supabase/client";
 import { ensureGuestSession } from "@/lib/supabase/guest";
 import {
@@ -31,7 +31,8 @@ import {
 import type { MenuCategory, MenuItem } from "@/lib/menu";
 import { formatRand } from "@/lib/money";
 import { CartSheet } from "./cart-sheet";
-import { HelpBar } from "./help-bar";
+import { GuestNav } from "./guest-nav";
+import { HelpStatus } from "./help-bar";
 import { MenuList } from "./menu-list";
 import { OrdersView } from "./orders-view";
 
@@ -259,39 +260,18 @@ export function GuestApp({ token }: { token: string }) {
   }
 
   return (
-    <div className="min-h-dvh pb-32">
+    <div className="min-h-dvh pb-48">
       <header className="sticky top-0 z-20 border-b border-line bg-canvas/95 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 backdrop-blur">
-        <div className="mx-auto flex max-w-2xl flex-col gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <p className="font-display text-lg font-bold">
-              {data.restaurantName}
-            </p>
-            <TableBadge>{data.tableLabel}</TableBadge>
-          </div>
-          <div role="group" aria-label="View" className="flex gap-2">
-            <Chip
-              active={view === "menu"}
-              onClick={() => {
-                setView("menu");
-                setJustOrdered(false);
-              }}
-            >
-              Menu
-            </Chip>
-            <Chip active={view === "orders"} onClick={() => setView("orders")}>
-              My orders{orders.length > 0 ? ` (${orders.length})` : ""}
-            </Chip>
-          </div>
-          <HelpBar
-            requests={requests}
-            busy={requesting}
-            error={requestError}
-            onRequest={(type) => void askFor(type)}
-          />
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
+          <p className="font-display text-lg font-bold">
+            {data.restaurantName}
+          </p>
+          <TableBadge>{data.tableLabel}</TableBadge>
         </div>
       </header>
 
       <main className="mx-auto flex max-w-2xl flex-col gap-5 px-4 py-5">
+        <HelpStatus requests={requests} error={requestError} />
         {view === "menu" ? (
           data.items.length === 0 ? (
             <Card className="p-5 text-olive">
@@ -316,7 +296,7 @@ export function GuestApp({ token }: { token: string }) {
       </main>
 
       {view === "menu" && count > 0 ? (
-        <div className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-2xl">
+        <div className="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-2xl">
           <button
             type="button"
             onClick={() => setCartOpen(true)}
@@ -330,6 +310,18 @@ export function GuestApp({ token }: { token: string }) {
           </button>
         </div>
       ) : null}
+
+      <GuestNav
+        view={view}
+        onView={(next) => {
+          setView(next);
+          if (next === "menu") setJustOrdered(false);
+        }}
+        orderCount={orders.length}
+        requests={requests}
+        busy={requesting}
+        onRequest={(type) => void askFor(type)}
+      />
 
       <CartSheet
         open={cartOpen}

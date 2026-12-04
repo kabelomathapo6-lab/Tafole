@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  formatWait,
   minutesSince,
   orderTotal,
   ordersByTable,
@@ -123,5 +124,18 @@ describe("orderTotal", () => {
       ],
     });
     expect(orderTotal(o)).toBe(13700);
+  });
+});
+
+describe("formatWait", () => {
+  it("keeps short waits in minutes", () => {
+    expect(formatWait(0)).toBe("0 min");
+    expect(formatWait(59)).toBe("59 min");
+  });
+
+  it("switches to hours so long waits stay readable", () => {
+    expect(formatWait(60)).toBe("1 h");
+    expect(formatWait(65)).toBe("1 h 5 min");
+    expect(formatWait(1820)).toBe("1 d");
   });
 });

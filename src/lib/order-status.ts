@@ -18,7 +18,7 @@ export function stepIndex(status: OrderStatus): number {
 export function statusMessage(status: OrderStatus): string {
   switch (status) {
     case "placed":
-      return "Order sent. Your waiter will confirm it shortly.";
+      return "Waiting for your waiter to confirm it.";
     case "confirmed":
       return "Confirmed and sent to the kitchen.";
     case "preparing":

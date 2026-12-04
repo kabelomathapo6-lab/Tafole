@@ -284,7 +284,7 @@ describe("GuestApp", () => {
     render(<GuestApp token={TOKEN} />);
     await user.click(await screen.findByRole("button", { name: /My orders/ }));
     expect(
-      screen.getByText("Order sent. Your waiter will confirm it shortly."),
+      screen.getByText("Waiting for your waiter to confirm it."),
     ).toBeInTheDocument();
 
     api.loadOrders.mockResolvedValue([order({ status: "preparing" })]);
@@ -418,5 +418,54 @@ describe("GuestApp", () => {
     expect(
       screen.queryByRole("button", { name: /View order/ }),
     ).not.toBeInTheDocument();
+  });
+
+  it("keeps the main actions in a bottom navigation bar", async () => {
+    render(<GuestApp token={TOKEN} />);
+    await screen.findByText("Tafole Demo Kitchen");
+
+    const nav = screen.getByRole("navigation", { name: "Guest navigation" });
+    const labels = within(nav)
+      .getAllByRole("button")
+      .map((button) => button.textContent);
+    expect(labels).toEqual([
+      "Menu",
+      "My orders",
+      "Call waiter",
+      "Request bill",
+    ]);
+    expect(within(nav).getByRole("button", { name: "Menu" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("switches between the menu and the orders from the bottom bar", async () => {
+    api.loadOrders.mockResolvedValue([
+      {
+        id: "o1",
+        status: "placed",
+        notes: null,
+        created_at: "2026-11-25T12:00:00Z",
+        order_items: [],
+      },
+    ]);
+    const user = userEvent.setup();
+    render(<GuestApp token={TOKEN} />);
+    await screen.findByText("Tafole Demo Kitchen");
+
+    const nav = screen.getByRole("navigation", { name: "Guest navigation" });
+    await user.click(
+      within(nav).getByRole("button", { name: "My orders (1)" }),
+    );
+    expect(
+      within(nav).getByRole("button", { name: "My orders (1)" }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      screen.queryByRole("region", { name: "Mains" }),
+    ).not.toBeInTheDocument();
+
+    await user.click(within(nav).getByRole("button", { name: "Menu" }));
+    expect(screen.getByRole("region", { name: "Mains" })).toBeInTheDocument();
   });
 });

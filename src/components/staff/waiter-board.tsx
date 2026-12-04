@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Button, Card, Drawer, StatusPill } from "@/components/ui";
 import {
+  formatWait,
   minutesSince,
   orderTotal,
   ordersByTable,
@@ -57,7 +58,7 @@ const STATE_BAR: Record<TableState, string> = {
 };
 
 const stepButton =
-  "inline-flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-line bg-porcelain text-lg font-semibold text-pine disabled:opacity-50";
+  "inline-flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-line bg-porcelain text-lg font-semibold text-pine disabled:opacity-50";
 
 function OrderCard({
   order,
@@ -81,7 +82,7 @@ function OrderCard({
     <Card className="flex flex-col gap-3 p-4">
       <div className="flex items-center justify-between gap-3">
         <p className="font-display font-semibold">
-          Sent {minutesSince(order.created_at, now)} min ago
+          Sent {formatWait(minutesSince(order.created_at, now))} ago
         </p>
         <StatusPill
           status={
@@ -235,6 +236,20 @@ export function WaiterBoard() {
     return map;
   }, [data]);
   const sections = useMemo(() => groupTables(data?.tables ?? []), [data]);
+  const summary = useMemo(() => {
+    const tables = data?.tables ?? [];
+    const states = tables.map((t) =>
+      tableState(byTable.get(t.id) ?? [], requestsByTable.get(t.id) ?? []),
+    );
+    return {
+      total: tables.length,
+      occupied: states.filter((s) => s !== "empty").length,
+      attention: states.filter(
+        (s) => s === "called" || s === "bill" || s === "ordered",
+      ).length,
+      ready: states.filter((s) => s === "ready").length,
+    };
+  }, [data, byTable, requestsByTable]);
   const newOrders = useMemo(
     () => (data?.orders ?? []).filter((o) => o.status === "placed"),
     [data],
@@ -282,6 +297,27 @@ export function WaiterBoard() {
 
       {data ? (
         <>
+          <section
+            aria-label="Floor summary"
+            className="grid grid-cols-3 gap-3"
+          >
+            {[
+              ["Occupied", `${summary.occupied}/${summary.total}`],
+              ["Needs attention", String(summary.attention)],
+              ["Ready to serve", String(summary.ready)],
+            ].map(([label, value]) => (
+              <div
+                key={label}
+                className="rounded-card border border-line bg-porcelain p-3 shadow-card"
+              >
+                <p className="text-xs text-olive">{label}</p>
+                <p className="font-display text-2xl font-bold tabular-nums">
+                  {value}
+                </p>
+              </div>
+            ))}
+          </section>
+
           <RequestsList
             requests={data.requests}
             tables={data.tables}
@@ -322,8 +358,8 @@ export function WaiterBoard() {
                       </span>
                       <span className="text-sm text-olive tabular-nums">
                         {order.order_items.reduce((n, i) => n + i.quantity, 0)}{" "}
-                        items · waiting {minutesSince(order.created_at, now)}{" "}
-                        min
+                        items · waiting{" "}
+                        {formatWait(minutesSince(order.created_at, now))}
                       </span>
                     </button>
                   </li>
@@ -347,12 +383,28 @@ export function WaiterBoard() {
                     byTable.get(t.id) ?? [],
                     requestsByTable.get(t.id) ?? [],
                   );
+                  const tableOrders = byTable.get(t.id) ?? [];
+                  const tableRequests = requestsByTable.get(t.id) ?? [];
+                  const oldest = [...tableOrders, ...tableRequests]
+                    .map((entry) => entry.created_at)
+                    .sort()[0];
+                  const itemCount = tableOrders.reduce(
+                    (n, o) =>
+                      n + o.order_items.reduce((m, i) => m + i.quantity, 0),
+                    0,
+                  );
+                  const detail = oldest
+                    ? `${itemCount > 0 ? `${itemCount} ${itemCount === 1 ? "item" : "items"} · ` : ""}${formatWait(minutesSince(oldest, now))}`
+                    : null;
                   return (
                     <li key={t.id}>
                       <button
                         type="button"
                         onClick={() => setSelected(t.id)}
                         aria-label={`${t.label}, ${STATE_LABEL[state]}`}
+                        aria-describedby={
+                          detail ? `tile-detail-${t.id}` : undefined
+                        }
                         className="relative flex w-full flex-col items-start gap-2 overflow-hidden rounded-card border border-line bg-porcelain p-4 pt-5 text-left shadow-card transition hover:bg-oat"
                       >
                         <span
@@ -368,6 +420,14 @@ export function WaiterBoard() {
                         <StatusPill status={STATE_PILL[state]}>
                           {STATE_LABEL[state]}
                         </StatusPill>
+                        {detail ? (
+                          <span
+                            id={`tile-detail-${t.id}`}
+                            className="text-xs text-olive tabular-nums"
+                          >
+                            {detail}
+                          </span>
+                        ) : null}
                       </button>
                     </li>
                   );

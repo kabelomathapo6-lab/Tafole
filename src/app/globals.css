@@ -17,7 +17,7 @@
   /* Text */
   --color-pine: #1c241d;
   --color-olive: #525e53;
-  --color-muted: #859086;
+  --color-muted: #667067; /* darkened from the Stitch #859086, which was 3.1:1 on the canvas; now 4.9:1 */
 
   /* Brand: deep forest green */
   --color-forest: #1e3f20;
@@ -25,7 +25,7 @@
   --color-forest-ink: #132a14;
 
   /* Accent: terracotta (urgent service, bill, high-priority tickets) */
-  --color-terracotta: #c85a32;
+  --color-terracotta: #b34f2a; /* darkened from #c85a32 so white text and small text pass 4.5:1 */
   --color-terracotta-sunlit: #d96b43;
   --color-terracotta-soft: #fce6dd;
   --color-terracotta-ink: #7a2e14;
@@ -84,8 +84,20 @@
     color: var(--color-pine);
   }
 
+  /* A visible focus ring for keyboard users (the old pale green was 1.2:1, the minimum is 3:1). */
   :focus-visible {
-    outline: 3px solid var(--color-forest-soft);
+    outline: 2px solid var(--color-forest);
     outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
