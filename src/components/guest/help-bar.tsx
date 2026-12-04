@@ -1,16 +1,14 @@
-import { Button } from "@/components/ui";
 import type { GuestRequest } from "@/lib/guest-api";
 
-export interface HelpBarProps {
-  requests: GuestRequest[];
-  busy: boolean;
-  error: string | null;
-  onRequest: (type: "waiter" | "bill") => void;
+export function openRequests(requests: GuestRequest[]) {
+  return {
+    waiter: requests.find((r) => r.type === "waiter"),
+    bill: requests.find((r) => r.type === "bill"),
+  };
 }
 
 function statusLine(requests: GuestRequest[]): string | null {
-  const waiter = requests.find((r) => r.type === "waiter");
-  const bill = requests.find((r) => r.type === "bill");
+  const { waiter, bill } = openRequests(requests);
   if (waiter?.status === "acknowledged") return "Your waiter is on the way.";
   if (bill?.status === "acknowledged")
     return "Your waiter is bringing the bill.";
@@ -19,44 +17,32 @@ function statusLine(requests: GuestRequest[]): string | null {
   return null;
 }
 
-/** Two always-available buttons: call the waiter, ask for the bill. */
-export function HelpBar({ requests, busy, error, onRequest }: HelpBarProps) {
-  const waiter = requests.find((r) => r.type === "waiter");
-  const bill = requests.find((r) => r.type === "bill");
+/** What is happening with the guest's call or bill request, shown above the page content. */
+export function HelpStatus({
+  requests,
+  error,
+}: {
+  requests: GuestRequest[];
+  error: string | null;
+}) {
   const line = statusLine(requests);
+  if (!line && !error) return null;
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="grid grid-cols-2 gap-2">
-        <Button
-          variant="urgent"
-          pill
-          disabled={busy || !!waiter}
-          onClick={() => onRequest("waiter")}
-          className="min-h-11"
-        >
-          {waiter ? "Waiter called" : "Call waiter"}
-        </Button>
-        <Button
-          variant="secondary"
-          pill
-          disabled={busy || !!bill}
-          onClick={() => onRequest("bill")}
-          className="min-h-11"
-        >
-          {bill ? "Bill requested" : "Request bill"}
-        </Button>
-      </div>
+    <div className="flex flex-col gap-2">
       {line ? (
         <p
           role="status"
-          className="text-center text-sm font-semibold text-terracotta-ink"
+          className="rounded-control bg-terracotta-soft px-4 py-3 text-sm font-semibold text-terracotta-ink"
         >
           {line}
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="text-center text-sm text-status-error">
+        <p
+          role="alert"
+          className="rounded-control bg-status-error-soft px-4 py-3 text-sm text-status-error"
+        >
           {error}
         </p>
       ) : null}

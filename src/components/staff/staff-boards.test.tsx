@@ -339,6 +339,67 @@ describe("WaiterBoard requests", () => {
   });
 });
 
+describe("WaiterBoard floor overview", () => {
+  it("summarises the floor: occupied tables, what needs attention, what is ready", async () => {
+    floor(
+      [order({}), order({ id: "o2", table_id: "t2", status: "ready" })],
+      [request({ table_id: "c1", type: "waiter" })],
+    );
+    render(<WaiterBoard />);
+
+    const summary = await screen.findByRole("region", {
+      name: "Floor summary",
+    });
+    expect(within(summary).getByText("Occupied").nextSibling).toHaveTextContent(
+      "3/3",
+    );
+    expect(
+      within(summary).getByText("Needs attention").nextSibling,
+    ).toHaveTextContent("2");
+    expect(
+      within(summary).getByText("Ready to serve").nextSibling,
+    ).toHaveTextContent("1");
+  });
+
+  it("describes each busy table with its item count and how long it has waited", async () => {
+    floor([order({ created_at: minutesAgo(7) })]);
+    render(<WaiterBoard />);
+
+    const tile = await screen.findByRole("button", {
+      name: "Table 1, New order",
+    });
+    expect(tile).toHaveAccessibleDescription("2 items · 7 min");
+    expect(
+      screen.getByRole("button", { name: "Table 2, Empty" }),
+    ).not.toHaveAccessibleDescription();
+  });
+});
+
+describe("KitchenBoard readability", () => {
+  it("shows long waits in hours and days instead of thousands of minutes", async () => {
+    floor([
+      order({
+        status: "ready",
+        ready_at: minutesAgo(1820),
+        confirmed_at: minutesAgo(1830),
+      }),
+    ]);
+    render(<KitchenBoard />);
+    const ready = await screen.findByRole("region", { name: "Ready for pass" });
+    expect(within(ready).getByText("1 d")).toBeInTheDocument();
+    expect(within(ready).queryByText(/1820/)).not.toBeInTheDocument();
+  });
+
+  it("outlines late tickets so they stand out", async () => {
+    floor([order({ status: "preparing", confirmed_at: minutesAgo(20) })]);
+    render(<KitchenBoard />);
+    const ticket = await screen.findByRole("group", {
+      name: "Order for Table 1",
+    });
+    expect(ticket).toHaveClass("border-terracotta");
+  });
+});
+
 describe("KitchenBoard", () => {
   it("shows confirmed orders as New, with notes, and ignores unconfirmed orders", async () => {
     floor([

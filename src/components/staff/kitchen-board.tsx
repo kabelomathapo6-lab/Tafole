@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button, Card } from "@/components/ui";
 import {
+  formatWait,
   minutesSince,
   ticketTone,
   type StaffOrder,
@@ -33,6 +34,13 @@ const COLUMNS: {
   },
   { status: "ready", title: "Ready for pass" },
 ];
+
+// Late tickets get a coloured outline as well as a coloured timer, so they stand out across a busy pass.
+const outlineClasses = {
+  normal: "",
+  warn: "border-2 border-status-waiting",
+  late: "border-2 border-terracotta",
+} as const;
 
 const toneClasses = {
   normal: "bg-stone text-olive",
@@ -66,7 +74,7 @@ function Ticket({
     <Card
       role="group"
       aria-label={`Order for ${table?.label ?? "table"}`}
-      className="flex flex-col gap-3 p-4"
+      className={`flex flex-col gap-3 p-4 ${outlineClasses[tone]}`}
     >
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-display text-xl font-bold">
@@ -75,7 +83,7 @@ function Ticket({
         <span
           className={`inline-flex h-7 items-center rounded-full px-3 font-display text-[13px] font-semibold tabular-nums ${toneClasses[tone]}`}
         >
-          {minutes} min
+          {formatWait(minutes)}
         </span>
       </div>
       <ul className="flex flex-col gap-1.5">

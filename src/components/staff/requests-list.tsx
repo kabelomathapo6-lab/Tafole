@@ -1,5 +1,10 @@
 import { Button } from "@/components/ui";
-import { minutesSince, type FloorTable, type StaffRequest } from "@/lib/floor";
+import {
+  formatWait,
+  minutesSince,
+  type FloorTable,
+  type StaffRequest,
+} from "@/lib/floor";
 
 export interface RequestsListProps {
   requests: StaffRequest[];
@@ -47,7 +52,7 @@ export function RequestsList({
                     {label}: {request.type === "bill" ? "Bill" : "Call waiter"}
                   </span>
                   <span className="text-sm text-terracotta-ink tabular-nums">
-                    waiting {minutes} min
+                    waiting {formatWait(minutes)}
                     {request.status === "acknowledged" ? " · on the way" : ""}
                   </span>
                 </div>

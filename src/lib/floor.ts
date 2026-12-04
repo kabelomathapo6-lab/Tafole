@@ -72,6 +72,17 @@ export function minutesSince(iso: string, now: number): number {
   return Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000));
 }
 
+/** "9 min", "1 h 5 min", "2 d": long waits stay readable instead of showing "1820 min". */
+export function formatWait(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    const rest = minutes % 60;
+    return rest ? `${hours} h ${rest} min` : `${hours} h`;
+  }
+  return `${Math.floor(hours / 24)} d`;
+}
+
 export type TicketTone = "normal" | "warn" | "late";
 
 /** Kitchen ticket colour: under 8 minutes normal, 8 to 15 amber, over 15 late. */

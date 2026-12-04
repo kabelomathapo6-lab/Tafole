@@ -13,7 +13,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-forest text-porcelain hover:bg-forest-ink",
-  urgent: "bg-terracotta text-porcelain hover:bg-terracotta-sunlit",
+  urgent: "bg-terracotta text-porcelain hover:bg-terracotta-ink",
   secondary: "bg-porcelain text-pine border-[1.5px] border-line hover:bg-oat",
 };
 

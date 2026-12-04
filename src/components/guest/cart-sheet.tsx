@@ -16,7 +16,7 @@ export interface CartSheetProps {
 }
 
 const stepButton =
-  "inline-flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-line bg-porcelain text-lg font-semibold text-pine";
+  "inline-flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-line bg-porcelain text-lg font-semibold text-pine";
 
 const fieldClasses =
   "rounded-control border-[1.5px] border-line bg-porcelain px-3 py-2 text-base text-pine focus:border-forest focus:outline-none focus:ring-[3px] focus:ring-forest-soft";
